@@ -10,6 +10,8 @@ module CouchBase::Services::KV
   enum Opcode : UInt8
     Get                    = 0x00
     Set                    = 0x01
+    Add                    = 0x02
+    Replace                = 0x03
     Delete                 = 0x04
     Increment              = 0x05
     Decrement              = 0x06

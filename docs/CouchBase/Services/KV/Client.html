@@ -424,8 +424,7 @@ node over plaintext or TLS according to the endpoint. Composed from
 <code>endpoint.tls?</code>, sends <code>HELLO</code> (advertising
 <code><a href="../../../CouchBase/Services/KV/Constants.html#FEATURE_SELECT_BUCKET">Constants::FEATURE_SELECT_BUCKET</a></code>),
 <code>SASL_AUTH</code> (PLAIN), and <code>SELECT_BUCKET</code> for <em>bucket</em>. Then exposes
-<code><a href="../../../CouchBase/Services/KV/Client.html#get%28key%3AString%2Ctype%3AT.class%2Cexpiry%3AUInt32%7CNil%3Dnil%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ATforallT-instance-method">#get</a></code> / <code><a href="../../../CouchBase/Services/KV/Client.html#set%28key%3AString%2Cvalue%3AString%7CBytes%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3AUInt64-instance-method">#set</a></code> / <code><a href="../../../CouchBase/Services/KV/Client.html#delete%28key%3AString%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ANil-instance-method">#delete</a></code> / <code><a href="../../../CouchBase/Services/KV/Client.html#touch%28key%3AString%2Cexpiry%3AUInt32%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3AUInt64-instance-method">#touch</a></code> / counter operations against that
-bucket.</p>
+document operations, conditional writes, expiration, and counters.</p>
 <pre><code class="language-crystal">endpoint <span class="o">=</span> <span class="t">CouchBase</span><span class="t">::</span><span class="t">Endpoint</span>.new(
   <span class="s">&quot;node1&quot;</span>, <span class="n">11210</span>, <span class="t">CouchBase</span><span class="t">::</span><span class="t">Service</span><span class="t">::</span><span class="t">KV</span>, <span class="n">false</span>
 )
@@ -438,7 +437,7 @@ kv.close</code></pre>
 <pre><code class="language-crystal">kv <span class="o">=</span> <span class="t">KV</span><span class="t">::</span><span class="t">Client</span>.from_string(<span class="s">&quot;couchbase://user:pass@node1/default&quot;</span>)</code></pre>
 <p>Out of scope (deliberate, can be layered on top later):</p>
 <ul>
-<li>CAS, flags, durability, observe, and other op modifiers</li>
+<li>durability, observe, and custom flags</li>
 <li>reconnect / retry</li>
 </ul>
 
@@ -485,7 +484,7 @@ kv.close</code></pre>
   </h2>
 
 
-      <a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L33" target="_blank">
+      <a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L32" target="_blank">
         couchbase/services/kv/client.cr
       </a>
 
@@ -621,9 +620,30 @@ kv.close</code></pre>
       </li>
 
       <li class="entry-summary">
+        <a href="#get_with_cas%28key%3AString%2Cexpiry%3AUInt32%7CNil%3Dnil%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ATuple%28Bytes%2CUInt64%29%7CNil-instance-method" class="signature"><strong>#get_with_cas</strong>(key : String, expiry : UInt32 | Nil = <span class="n">nil</span>, *, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Tuple(Bytes, UInt64) | Nil</a>
+
+          <div class="summary"><p>Returns the bytes and CAS token from one read, or <code>nil</code> for a missing document.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
         <a href="#increment%28key%3AString%2Cdelta%3AUInt64%3D1_u64%2Cinitial%3AUInt64%3D0_u64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3AUInt64-instance-method" class="signature"><strong>#increment</strong>(key : String, delta : UInt64 = <span class="n">1_u64</span>, initial : UInt64 = <span class="n">0_u64</span>, expiry : UInt32 = <span class="n">0_u32</span>, *, collection_id : UInt32 | Nil = <span class="n">nil</span>) : UInt64</a>
 
           <div class="summary"><p>Atomically increments the unsigned integer document at <em>key</em> by <em>delta</em>.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#insert%28key%3AString%2Cvalue%3AT%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method" class="signature"><strong>#insert</strong>(key : String, value : T, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Bool forall T</a>
+
+          <div class="summary"><p>Atomically creates a document.</p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#replace%28key%3AString%2Cvalue%3AT%2Ccas%3AUInt64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method" class="signature"><strong>#replace</strong>(key : String, value : T, cas : UInt64, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Bool forall T</a>
+
+          <div class="summary"><p>Replaces a document only if its CAS token still matches.</p></div>
 
       </li>
 
@@ -777,7 +797,7 @@ currently supported by this helper: <code>tls_verify</code> and <code>tls_hostna
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L63" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L62" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -811,7 +831,7 @@ step fails.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L124" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L123" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -848,7 +868,7 @@ step fails.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L42" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L41" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -864,7 +884,7 @@ step fails.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L153" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L152" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -886,7 +906,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L391" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L426" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -902,7 +922,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L186" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L185" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -918,7 +938,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L46" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L45" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -934,7 +954,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L175" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L174" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -950,7 +970,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L372" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L407" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -972,7 +992,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L361" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L396" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -994,7 +1014,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L318" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L353" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1015,7 +1035,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L38" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1036,7 +1056,7 @@ already closed.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L247" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L251" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1061,7 +1081,7 @@ if absent.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L198" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L197" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1094,7 +1114,29 @@ profile <span class="o">=</span> kv.get_as(<span class="s">&quot;user:42&quot;</
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L236" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L240" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="get_with_cas(key:String,expiry:UInt32|Nil=nil,*,collection_id:UInt32|Nil=nil):Tuple(Bytes,UInt64)|Nil-instance-method">
+      <div class="signature">
+
+        def <strong>get_with_cas</strong>(key : String, expiry : UInt32 | Nil = <span class="n">nil</span>, *, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Tuple(Bytes, UInt64) | Nil
+
+        <a class="method-permalink" href="#get_with_cas%28key%3AString%2Cexpiry%3AUInt32%7CNil%3Dnil%2C%2A%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ATuple%28Bytes%2CUInt64%29%7CNil-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns the bytes and CAS token from one read, or <code>nil</code> for a missing
+document. Pass the token to <code><a href="../../../CouchBase/Services/KV/Client.html#replace%28key%3AString%2Cvalue%3AT%2Ccas%3AUInt64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method">#replace</a></code> to guard against concurrent edits.</p>
+        </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L210" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1117,7 +1159,53 @@ and applies <em>expiry</em>.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L348" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L383" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="insert(key:String,value:T,expiry:UInt32=0_u32,*,json:Bool=false,collection_id:UInt32|Nil=nil):BoolforallT-instance-method">
+      <div class="signature">
+
+        def <strong>insert</strong>(key : String, value : T, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Bool forall T
+
+        <a class="method-permalink" href="#insert%28key%3AString%2Cvalue%3AT%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Atomically creates a document. Returns <code>false</code> if the key already exists.
+Pass <code>json: true</code> for pre-encoded JSON. JSON::Serializable values are
+marked as JSON automatically.</p>
+        </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L310" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="replace(key:String,value:T,cas:UInt64,expiry:UInt32=0_u32,*,json:Bool=false,collection_id:UInt32|Nil=nil):BoolforallT-instance-method">
+      <div class="signature">
+
+        def <strong>replace</strong>(key : String, value : T, cas : UInt64, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>, collection_id : UInt32 | Nil = <span class="n">nil</span>) : Bool forall T
+
+        <a class="method-permalink" href="#replace%28key%3AString%2Cvalue%3AT%2Ccas%3AUInt64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Replaces a document only if its CAS token still matches. Returns <code>false</code>
+for a stale token or missing document. Zero would disable the CAS check
+and raises <code>ArgumentError</code>. Expiry and JSON encoding work as in <code><a href="../../../CouchBase/Services/KV/Client.html#insert%28key%3AString%2Cvalue%3AT%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%2Ccollection_id%3AUInt32%7CNil%3Dnil%29%3ABoolforallT-instance-method">#insert</a></code>.</p>
+        </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L329" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1133,7 +1221,7 @@ and applies <em>expiry</em>.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L182" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L181" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1149,7 +1237,7 @@ and applies <em>expiry</em>.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L45" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L44" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1165,7 +1253,7 @@ and applies <em>expiry</em>.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L168" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L167" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1189,7 +1277,7 @@ cas <span class="o">=</span> kv.set(<span class="s">&quot;hello&quot;</span>, <s
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L264" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L268" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1222,7 +1310,7 @@ cas <span class="o">=</span> kv.set(<span class="s">&quot;user:42&quot;</span>, 
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L303" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L297" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1244,7 +1332,7 @@ Returns the new CAS token.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L329" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L364" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1260,7 +1348,7 @@ Returns the new CAS token.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L42" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -1276,7 +1364,7 @@ Returns the new CAS token.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L162" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/client.cr#L161" target="_blank">View source</a>]
 
       </div>
     </div>

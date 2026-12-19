@@ -15,7 +15,8 @@ module CouchBase::Services::KV
   # cluster.close
   # ```
   class Cluster
-    ClientDelegator.delegate_to_client
+    # A lost response can mean a committed write. Replaying it could report a false conflict.
+    ClientDelegator.delegate_to_client(conditional_checkout: :checkout_once)
 
     DEFAULT_SIZE = Pool::DEFAULT_SIZE
 
@@ -192,21 +193,7 @@ module CouchBase::Services::KV
     end
 
     def checkout(& : Client -> T) : T forall T
-      attempts = @seeds.size + 1
-      last_error = nil
-
-      attempts.times do
-        pool = active_pool
-
-        begin
-          return pool.checkout { |client| yield client }
-        rescue ex : IO::Error | Socket::Error | OpenSSL::SSL::Error
-          last_error = ex
-          failover(pool)
-        end
-      end
-
-      raise(last_error || IO::Error.new("no KV seed endpoints available"))
+      checkout_with_attempts(@seeds.size + 1) { |client| yield client }
     end
 
     def close : Nil
@@ -225,6 +212,26 @@ module CouchBase::Services::KV
 
     def closed? : Bool
       @mutex.synchronize { @closed }
+    end
+
+    private def checkout_once(& : Client -> T) : T forall T
+      checkout_with_attempts(1) { |client| yield client }
+    end
+
+    private def checkout_with_attempts(attempts : Int32, & : Client -> T) : T forall T
+      last_error = nil
+      attempts.times do
+        pool = active_pool
+
+        begin
+          return pool.checkout { |client| yield client }
+        rescue ex : IO::Error | Socket::Error | OpenSSL::SSL::Error
+          last_error = ex
+          failover(pool)
+        end
+      end
+
+      raise(last_error || IO::Error.new("no KV seed endpoints available"))
     end
 
     private def active_pool : Pool

@@ -477,6 +477,16 @@ specification.</p>
       </dt>
 
 
+      <dt class="entry-const" id="Add">
+        <strong>Add</strong> = <code><span class="n">2_u8</span></code>
+      </dt>
+
+
+      <dt class="entry-const" id="Replace">
+        <strong>Replace</strong> = <code><span class="n">3_u8</span></code>
+      </dt>
+
+
       <dt class="entry-const" id="Delete">
         <strong>Delete</strong> = <code><span class="n">4_u8</span></code>
       </dt>
@@ -544,6 +554,13 @@ specification.</p>
   <ul class="list-summary">
 
       <li class="entry-summary">
+        <a href="#add%3F-instance-method" class="signature"><strong>#add?</strong></a>
+
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Add">Add</a></code></p></div>
+
+      </li>
+
+      <li class="entry-summary">
         <a href="#decrement%3F-instance-method" class="signature"><strong>#decrement?</strong></a>
 
           <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Decrement">Decrement</a></code></p></div>
@@ -589,6 +606,13 @@ specification.</p>
         <a href="#increment%3F-instance-method" class="signature"><strong>#increment?</strong></a>
 
           <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Increment">Increment</a></code></p></div>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#replace%3F-instance-method" class="signature"><strong>#replace?</strong></a>
+
+          <div class="summary"><p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Replace">Replace</a></code></p></div>
 
       </li>
 
@@ -696,6 +720,27 @@ specification.</p>
     Instance Method Detail
   </h2>
 
+    <div class="entry-detail" id="add?-instance-method">
+      <div class="signature">
+
+        def <strong>add?</strong>
+
+        <a class="method-permalink" href="#add%3F-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Add">Add</a></code></p>
+        </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L13" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
     <div class="entry-detail" id="decrement?-instance-method">
       <div class="signature">
 
@@ -712,7 +757,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L15" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L17" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -733,7 +778,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L13" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L15" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -775,7 +820,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L17" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L19" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -796,7 +841,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L20" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L22" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -817,7 +862,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L18" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L20" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -833,6 +878,27 @@ specification.</p>
         <div class="doc">
 
           <p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Increment">Increment</a></code></p>
+        </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L16" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="replace?-instance-method">
+      <div class="signature">
+
+        def <strong>replace?</strong>
+
+        <a class="method-permalink" href="#replace%3F-instance-method">#</a>
+      </div>
+
+        <div class="doc">
+
+          <p>Returns <code>true</code> if this enum value equals <code><a href="../../../CouchBase/Services/KV/Opcode.html#Replace">Replace</a></code></p>
         </div>
 
       <br/>
@@ -859,7 +925,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L19" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L21" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -880,7 +946,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L21" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L23" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -922,7 +988,7 @@ specification.</p>
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L16" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/opcode.cr#L18" target="_blank">View source</a>]
 
       </div>
     </div>

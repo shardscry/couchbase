@@ -23,6 +23,9 @@ module CouchBase::Services::KV::Constants
   DEFAULT_COLLECTION    = "_default"
   DEFAULT_COLLECTION_ID = 0_u32
 
+  # Couchbase common flags for a JSON document.
+  JSON_FLAGS = 0x02000000_u32
+
   # Default number of vbuckets used when bucket config is not loaded.
   VBUCKET_COUNT = 1024_u16
 

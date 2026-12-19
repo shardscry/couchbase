@@ -6,6 +6,8 @@ describe KV do
   it "pins documented opcode values" do
     KV::Opcode::Get.value.should eq(0x00_u8)
     KV::Opcode::Set.value.should eq(0x01_u8)
+    KV::Opcode::Add.value.should eq(0x02_u8)
+    KV::Opcode::Replace.value.should eq(0x03_u8)
     KV::Opcode::Delete.value.should eq(0x04_u8)
     KV::Opcode::Increment.value.should eq(0x05_u8)
     KV::Opcode::Decrement.value.should eq(0x06_u8)

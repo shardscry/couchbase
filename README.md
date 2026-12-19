@@ -8,7 +8,7 @@ Standalone Crystal client for Couchbase KV and N1QL/SQL++ Query services.
 
 CouchBase currently covers:
 1. Couchbase endpoint discovery
-2. KV binary protocol with bucket vbucket-count discovery
+2. KV binary protocol with vbucket-count discovery and [atomic conditional writes](https://github.com/shardscry/couchbase/blob/main/docs/4.MANUAL_key-value-service.md#atomic-conditional-writes)
 3. Query HTTP service
 
 Not implemented:
@@ -24,7 +24,7 @@ Not implemented:
 dependencies:
   couchbase:
     github: shardscry/couchbase
-    version: ~> 0.0.5
+    version: ~> 0.0.6
 ```
 
 Run `shards install`, then `require "couchbase"` in your application.

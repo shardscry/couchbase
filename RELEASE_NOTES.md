@@ -1,9 +1,19 @@
-# CouchBase 0.0.5
+# CouchBase 0.0.6
 
-The first standalone release of the CouchBase Crystal shard carries forward
-all driver features through CryBase 0.0.5. Applications now use
-`require "couchbase"` and the top-level `CouchBase` namespace.
-It also includes a standalone Kemal users API and independent CLI examples.
+KV clients, pools, clusters, and scoped collections now support atomic
+conditional writes.
+
+- `insert(key, value)` creates a document and returns `false` if the key exists.
+- `get_with_cas(key)` returns the bytes and CAS token together, or `nil` if absent.
+- `replace(key, value, cas)` returns `false` if another writer changed or
+  deleted the document. A zero token raises `ArgumentError`.
+
+Both writes accept expiry and typed JSON. Pass `json: true` for pre-encoded
+JSON. On a lost response, the cluster raises a transport error and leaves
+the caller to check the document before retrying. Existing `get`, `set`,
+and `delete` behavior is unchanged.
+
+[Conditional write examples](https://github.com/shardscry/couchbase/blob/v0.0.6/docs/4.MANUAL_key-value-service.md#atomic-conditional-writes)
 
 ## Connections and transport
 
@@ -94,13 +104,13 @@ It also includes a standalone Kemal users API and independent CLI examples.
 Use the `couchbase` dependency from `shardscry/couchbase`. Replace
 `require "crybase"` with `require "couchbase"` and `CryBase::CouchBase` with
 `CouchBase`. Shared namespaces become `CouchBase::Connectivity` and
-`CouchBase::Interfaces`. The version remains `0.0.5`.
+`CouchBase::Interfaces`.
 
 ## Current limits
 
 KV clusters provide seed failover rather than node/vbucket-map routing. Query
 connection pooling, general automatic retry/reconnect execution, durability,
-observe, and CAS helpers are not implemented. Search, Analytics, Index,
+and observe are not implemented. Search, Analytics, Index,
 Eventing, Views, and full Management protocol clients are not implemented.
 `CouchBase::Client#connect` probes TCP only; use service-specific clients for
 authenticated protocol operations.

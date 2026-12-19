@@ -6,7 +6,10 @@ module CouchBase::SpecHelpers::KVHelpers
     opcode : UInt8,
     vbucket : UInt16,
     key : String,
-    opaque : UInt32
+    opaque : UInt32,
+    cas : UInt64,
+    extras : Bytes,
+    value : Bytes
 
   record Server,
     endpoint : CB::Endpoint,
@@ -19,6 +22,17 @@ module CouchBase::SpecHelpers::KVHelpers
   end
 
   def self.start_server(request_count : Int32) : Server
+    start_server(request_count) do |socket, request|
+      encode_response(
+        socket,
+        request.opcode,
+        KV::Status::Success.value,
+        value: response_value(request.opcode),
+      )
+    end
+  end
+
+  def self.start_server(request_count : Int32, &respond : IO, Request ->) : Server
     requests = Channel(Request).new(request_count)
     server = TCPServer.new("127.0.0.1", 0)
     endpoint = CB::Endpoint.new("127.0.0.1", server.local_address.port, CB::Service::KV, false)
@@ -29,12 +43,7 @@ module CouchBase::SpecHelpers::KVHelpers
         request_count.times do
           request = read_request(socket)
           requests.send(request)
-          encode_response(
-            socket,
-            request.opcode,
-            KV::Status::Success.value,
-            value: response_value(request.opcode),
-          )
+          respond.call(socket, request)
           socket.flush
         end
       ensure
@@ -90,7 +99,8 @@ module CouchBase::SpecHelpers::KVHelpers
           else
             ""
           end
-    Request.new(header[1], vbucket, key, opaque)
+    cas = IO::ByteFormat::BigEndian.decode(UInt64, header[16, 8])
+    Request.new(header[1], vbucket, key, opaque, cas, body[0, extras_size], body[extras_size + key_size..])
   end
 
   private def self.response_value(opcode : UInt8) : Bytes

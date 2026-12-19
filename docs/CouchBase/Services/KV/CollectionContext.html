@@ -514,7 +514,22 @@
       </li>
 
       <li class="entry-summary">
+        <a href="#get_with_cas%28key%3AString%2Cexpiry%3AUInt32%7CNil%3Dnil%29%3ATuple%28Bytes%2CUInt64%29%7CNil-instance-method" class="signature"><strong>#get_with_cas</strong>(key : String, expiry : UInt32 | Nil = <span class="n">nil</span>) : Tuple(Bytes, UInt64) | Nil</a>
+
+      </li>
+
+      <li class="entry-summary">
         <a href="#increment%28key%3AString%2Cdelta%3AUInt64%3D1_u64%2Cinitial%3AUInt64%3D0_u64%2Cexpiry%3AUInt32%3D0_u32%29%3AUInt64-instance-method" class="signature"><strong>#increment</strong>(key : String, delta : UInt64 = <span class="n">1_u64</span>, initial : UInt64 = <span class="n">0_u64</span>, expiry : UInt32 = <span class="n">0_u32</span>) : UInt64</a>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#insert%28key%3AString%2Cvalue%3AT%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%29%3ABoolforallT-instance-method" class="signature"><strong>#insert</strong>(key : String, value : T, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>) : Bool forall T</a>
+
+      </li>
+
+      <li class="entry-summary">
+        <a href="#replace%28key%3AString%2Cvalue%3AT%2Ccas%3AUInt64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%29%3ABoolforallT-instance-method" class="signature"><strong>#replace</strong>(key : String, value : T, cas : UInt64, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>) : Bool forall T</a>
 
       </li>
 
@@ -662,7 +677,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L62" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L81" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -678,7 +693,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L39" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L58" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -710,7 +725,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L27" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L31" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -721,6 +736,22 @@
         def <strong>get_as</strong>(key : String, type : <span class="t">T</span>.<span class="k">class</span>, expiry : UInt32 | Nil = <span class="n">nil</span>) : T forall T
 
         <a class="method-permalink" href="#get_as%28key%3AString%2Ctype%3AT.class%2Cexpiry%3AUInt32%7CNil%3Dnil%29%3ATforallT-instance-method">#</a>
+      </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L27" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="get_with_cas(key:String,expiry:UInt32|Nil=nil):Tuple(Bytes,UInt64)|Nil-instance-method">
+      <div class="signature">
+
+        def <strong>get_with_cas</strong>(key : String, expiry : UInt32 | Nil = <span class="n">nil</span>) : Tuple(Bytes, UInt64) | Nil
+
+        <a class="method-permalink" href="#get_with_cas%28key%3AString%2Cexpiry%3AUInt32%7CNil%3Dnil%29%3ATuple%28Bytes%2CUInt64%29%7CNil-instance-method">#</a>
       </div>
 
       <br/>
@@ -737,6 +768,38 @@
         def <strong>increment</strong>(key : String, delta : UInt64 = <span class="n">1_u64</span>, initial : UInt64 = <span class="n">0_u64</span>, expiry : UInt32 = <span class="n">0_u32</span>) : UInt64
 
         <a class="method-permalink" href="#increment%28key%3AString%2Cdelta%3AUInt64%3D1_u64%2Cinitial%3AUInt64%3D0_u64%2Cexpiry%3AUInt32%3D0_u32%29%3AUInt64-instance-method">#</a>
+      </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L66" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="insert(key:String,value:T,expiry:UInt32=0_u32,*,json:Bool=false):BoolforallT-instance-method">
+      <div class="signature">
+
+        def <strong>insert</strong>(key : String, value : T, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>) : Bool forall T
+
+        <a class="method-permalink" href="#insert%28key%3AString%2Cvalue%3AT%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%29%3ABoolforallT-instance-method">#</a>
+      </div>
+
+      <br/>
+      <div>
+
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L43" target="_blank">View source</a>]
+
+      </div>
+    </div>
+
+    <div class="entry-detail" id="replace(key:String,value:T,cas:UInt64,expiry:UInt32=0_u32,*,json:Bool=false):BoolforallT-instance-method">
+      <div class="signature">
+
+        def <strong>replace</strong>(key : String, value : T, cas : UInt64, expiry : UInt32 = <span class="n">0_u32</span>, *, json : Bool = <span class="n">false</span>) : Bool forall T
+
+        <a class="method-permalink" href="#replace%28key%3AString%2Cvalue%3AT%2Ccas%3AUInt64%2Cexpiry%3AUInt32%3D0_u32%2C%2A%2Cjson%3ABool%3Dfalse%29%3ABoolforallT-instance-method">#</a>
       </div>
 
       <br/>
@@ -774,7 +837,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L31" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L35" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -790,7 +853,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L35" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L39" target="_blank">View source</a>]
 
       </div>
     </div>
@@ -822,7 +885,7 @@
       <br/>
       <div>
 
-          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L43" target="_blank">View source</a>]
+          [<a href="https://github.com/shardscry/couchbase/blob/main/src/couchbase/services/kv/collection_context.cr#L62" target="_blank">View source</a>]
 
       </div>
     </div>

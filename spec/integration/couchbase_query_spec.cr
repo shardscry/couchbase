@@ -153,6 +153,25 @@ describe "Couchbase Query integration" do
     end
   end
 
+  it "queries pre-encoded JSON after a conditional KV update" do
+    key = "User:#{UUID.random}"
+    kv.insert(key, %({"score":1}), json: true).should be_true
+    begin
+      _, cas = kv.get_with_cas(key) || fail("missing document #{key}")
+      kv.replace(key, %({"score":2}), cas, json: true).should be_true
+      result = with_query_retry do
+        client.query(
+          "SELECT RAW u.score FROM #{Fixtures.n1ql_collection} AS u USE KEYS $key",
+          named_args: {key: key},
+          readonly: true,
+        )
+      end
+      result.rows.map(&.as_i).should eq([2])
+    ensure
+      kv.delete(key)
+    end
+  end
+
   it "queries seeded user documents" do
     users = [] of User
 

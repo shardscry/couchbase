@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-19
+
+### Added
+- Added atomic `insert`, `get_with_cas`, and CAS-guarded `replace` to KV
+  clients, pools, clusters, and scoped collections. Conditional writes
+  support expiry, raw values, typed JSON, and pre-encoded JSON.
+- Added protocol and real-server tests for conflicts, competing writers,
+  lost replies, and SQL++ visibility after a conditional update.
+
 ## [0.0.5] - 2026-10-19
 
 ### Standalone release
@@ -254,7 +263,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `KV::Pool` now generates its pooled client forwarding methods through an
   internal `ClientDelegator` macro while preserving the same public API.
 
-[Unreleased]: https://github.com/shardscry/couchbase/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/shardscry/couchbase/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/shardscry/couchbase/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/shardscry/couchbase/releases/tag/v0.0.5
 [0.0.4]: https://github.com/shardscry/crybase/compare/v0.0.2...v0.0.4
 [0.0.2]: https://github.com/shardscry/crybase/releases/tag/v0.0.2

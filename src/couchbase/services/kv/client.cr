@@ -7,8 +7,7 @@ module CouchBase::Services::KV
   # `endpoint.tls?`, sends `HELLO` (advertising
   # `Constants::FEATURE_SELECT_BUCKET`),
   # `SASL_AUTH` (PLAIN), and `SELECT_BUCKET` for *bucket*. Then exposes
-  # `get` / `set` / `delete` / `touch` / counter operations against that
-  # bucket.
+  # document operations, conditional writes, expiration, and counters.
   #
   # ```
   # endpoint = CouchBase::Endpoint.new(
@@ -28,7 +27,7 @@ module CouchBase::Services::KV
   # ```
   #
   # Out of scope (deliberate, can be layered on top later):
-  # * CAS, flags, durability, observe, and other op modifiers
+  # * durability, observe, and custom flags
   # * reconnect / retry
   class Client
     include RequestWriter
@@ -201,19 +200,24 @@ module CouchBase::Services::KV
       *,
       collection_id : UInt32? = nil,
     ) : Bytes
-      request_key = request_key(key, operation_collection_id(collection_id))
-      resp = if expiry
-               call(
-                 Opcode::GetAndTouch,
-                 key: request_key,
-                 extras: CouchBase::Services::KV.expiry_extras(expiry),
-                 vbucket: vbucket_id(key)
-               )
-             else
-               call(Opcode::Get, key: request_key, vbucket: vbucket_id(key))
-             end
+      resp = fetch(key, expiry, collection_id)
       ensure_success!(resp, "GET #{key}")
       resp.value
+    end
+
+    # Returns the bytes and CAS token from one read, or `nil` for a missing
+    # document. Pass the token to `replace` to guard against concurrent edits.
+    def get_with_cas(
+      key : String,
+      expiry : UInt32? = nil,
+      *,
+      collection_id : UInt32? = nil,
+    ) : Tuple(Bytes, UInt64)?
+      resp = fetch(key, expiry, collection_id)
+      return nil if resp.status.key_not_found?
+
+      ensure_success!(resp, "GET #{key}")
+      {resp.value, resp.cas}
     end
 
     # Fetches the document at *key* and decodes it as *type*.
@@ -268,17 +272,7 @@ module CouchBase::Services::KV
       *,
       collection_id : UInt32? = nil,
     ) : UInt64
-      bytes = value.is_a?(String) ? value.to_slice : value
-      extras = Bytes.new(8)
-      IO::ByteFormat::BigEndian.encode(0_u32, extras[0, 4])
-      IO::ByteFormat::BigEndian.encode(expiry, extras[4, 4])
-      resp = call(
-        Opcode::Set,
-        key: request_key(key, operation_collection_id(collection_id)),
-        extras: extras,
-        value: bytes,
-        vbucket: vbucket_id(key)
-      )
+      resp = store(Opcode::Set, key, Serializable.encode(value), expiry, collection_id)
       ensure_success!(resp, "SET #{key}")
       resp.cas
     end
@@ -308,6 +302,47 @@ module CouchBase::Services::KV
       collection_id : UInt32? = nil,
     ) : UInt64 forall T
       set(key, Serializable.encode(value), expiry, collection_id: collection_id)
+    end
+
+    # Atomically creates a document. Returns `false` if the key already exists.
+    # Pass `json: true` for pre-encoded JSON. JSON::Serializable values are
+    # marked as JSON automatically.
+    def insert(
+      key : String,
+      value : T,
+      expiry : UInt32 = 0_u32,
+      *,
+      json : Bool = false,
+      collection_id : UInt32? = nil,
+    ) : Bool forall T
+      resp = store(Opcode::Add, key, Serializable.encode(value), expiry, collection_id,
+        json: json || value.is_a?(JSON::Serializable))
+      return false if resp.status.key_exists?
+
+      ensure_success!(resp, "ADD #{key}")
+      true
+    end
+
+    # Replaces a document only if its CAS token still matches. Returns `false`
+    # for a stale token or missing document. Zero would disable the CAS check
+    # and raises `ArgumentError`. Expiry and JSON encoding work as in `insert`.
+    def replace(
+      key : String,
+      value : T,
+      cas : UInt64,
+      expiry : UInt32 = 0_u32,
+      *,
+      json : Bool = false,
+      collection_id : UInt32? = nil,
+    ) : Bool forall T
+      raise ArgumentError.new("replacement requires a nonzero CAS token") if cas.zero?
+
+      resp = store(Opcode::Replace, key, Serializable.encode(value), expiry, collection_id,
+        cas: cas, json: json || value.is_a?(JSON::Serializable))
+      return false if resp.status.key_exists? || resp.status.key_not_found?
+
+      ensure_success!(resp, "REPLACE #{key}")
+      true
     end
 
     # Deletes the document at *key*. Raises `NotFound` if absent.
@@ -472,6 +507,38 @@ module CouchBase::Services::KV
       end
 
       false
+    end
+
+    private def fetch(key : String, expiry : UInt32?, collection_id : UInt32?) : Response
+      call(
+        expiry ? Opcode::GetAndTouch : Opcode::Get,
+        key: request_key(key, operation_collection_id(collection_id)),
+        extras: expiry ? CouchBase::Services::KV.expiry_extras(expiry) : Bytes.empty,
+        vbucket: vbucket_id(key)
+      )
+    end
+
+    private def store(
+      opcode : Opcode,
+      key : String,
+      value : Bytes,
+      expiry : UInt32,
+      collection_id : UInt32?,
+      *,
+      cas : UInt64 = 0_u64,
+      json : Bool = false,
+    ) : Response
+      extras = Bytes.new(8)
+      IO::ByteFormat::BigEndian.encode(Constants::JSON_FLAGS, extras[0, 4]) if json
+      IO::ByteFormat::BigEndian.encode(expiry, extras[4, 4])
+      call(
+        opcode,
+        key: request_key(key, operation_collection_id(collection_id)),
+        extras: extras,
+        value: value,
+        cas: cas,
+        vbucket: vbucket_id(key)
+      )
     end
 
     private def counter(

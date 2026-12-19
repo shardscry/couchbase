@@ -405,7 +405,7 @@
 <p>CouchBase currently covers:</p>
 <ol>
 <li>Couchbase endpoint discovery</li>
-<li>KV binary protocol with bucket vbucket-count discovery</li>
+<li>KV binary protocol with vbucket-count discovery and <a href="https://github.com/shardscry/couchbase/blob/main/docs/4.MANUAL_key-value-service.md#atomic-conditional-writes">atomic conditional writes</a></li>
 <li>Query HTTP service</li>
 </ol>
 <p>Not implemented:</p>
@@ -424,7 +424,7 @@
 <pre><code class="language-yaml">dependencies:
   couchbase:
     github: shardscry/couchbase
-    version: ~&gt; 0.0.5</code></pre>
+    version: ~&gt; 0.0.6</code></pre>
 <p>Run <code>shards install</code>, then <code>require &quot;couchbase&quot;</code> in your application.</p>
 <p>See <a href="RELEASE_NOTES.md">release notes</a> for the complete feature set and limitations.</p>
 <h2><a id="migrating-from-cry-base" class="anchor" href="#migrating-from-cry-base">

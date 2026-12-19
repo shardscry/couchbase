@@ -20,6 +20,10 @@ class CouchBase::Services::KV::CollectionContext(Target)
     @target.get(key, expiry, collection_id: @collection_id)
   end
 
+  def get_with_cas(key : String, expiry : UInt32? = nil) : Tuple(Bytes, UInt64)?
+    @target.get_with_cas(key, expiry, collection_id: @collection_id)
+  end
+
   def get_as(key : String, type : T.class, expiry : UInt32? = nil) : T forall T
     @target.get_as(key, type, expiry, collection_id: @collection_id)
   end
@@ -34,6 +38,21 @@ class CouchBase::Services::KV::CollectionContext(Target)
 
   def set(key : String, value : T, expiry : UInt32 = 0_u32) : UInt64 forall T
     @target.set(key, value, expiry, collection_id: @collection_id)
+  end
+
+  def insert(key : String, value : T, expiry : UInt32 = 0_u32, *, json : Bool = false) : Bool forall T
+    @target.insert(key, value, expiry, json: json, collection_id: @collection_id)
+  end
+
+  def replace(
+    key : String,
+    value : T,
+    cas : UInt64,
+    expiry : UInt32 = 0_u32,
+    *,
+    json : Bool = false,
+  ) : Bool forall T
+    @target.replace(key, value, cas, expiry, json: json, collection_id: @collection_id)
   end
 
   def delete(key : String) : Nil

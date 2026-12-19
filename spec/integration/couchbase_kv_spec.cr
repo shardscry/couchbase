@@ -19,6 +19,22 @@ end
 
 private alias Profile = CouchbaseKVIntegrationSpec::Profile
 
+private def race_writes(&write : String -> Bool) : String
+  results = Channel(String | Nil | Exception).new(2)
+  {"first", "second"}.each do |value|
+    spawn do
+      results.send(write.call(value) ? value : nil)
+    rescue ex
+      results.send(ex)
+    end
+  end
+  outcomes = [results.receive, results.receive]
+  outcomes.each { |result| raise result if result.is_a?(Exception) }
+  winners = outcomes.compact
+  winners.size.should eq(1)
+  winners.first.as(String)
+end
+
 describe "Couchbase KV integration" do
   config = Couchbase.config
   keys = [] of String
@@ -150,6 +166,48 @@ describe "Couchbase KV integration" do
       client.set(checkout_key, "borrowed")
       String.new(client.get(checkout_key)).should eq("borrowed")
     end
+  end
+
+  it "rejects duplicate inserts, stale CAS tokens and replacements after deletion" do
+    key = "couchbase:cas:#{Time.utc.to_unix_ms}"
+    keys << key
+    users = cluster.scope("_default").collection("_default")
+    users.get_with_cas(key).should be_nil
+    users.insert(key, Profile.new("ada", 42)).should be_true
+    kv.insert(key, "duplicate").should be_false
+    bytes, cas = pool.get_with_cas(key) || fail("missing document #{key}")
+    Profile.from_json(String.new(bytes)).score.should eq(42)
+    cas.should_not eq(0_u64)
+
+    users.replace(key, Profile.new("ada", 43), cas).should be_true
+    pool.replace(key, "stale", cas).should be_false
+    current, next_cas = kv.get_with_cas(key) || fail("missing document #{key}")
+    next_cas.should_not eq(cas)
+    Profile.from_json(String.new(current)).score.should eq(43)
+    kv.delete(key)
+    users.replace(key, "missing", next_cas).should be_false
+    users.get_with_cas(key).should be_nil
+  end
+
+  it "allows exactly one competing insert and one replacement per CAS token" do
+    key = "couchbase:race:#{Time.utc.to_unix_ms}"
+    keys << key
+    inserted = race_writes { |value| pool.insert(key, value) }
+    bytes, cas = kv.get_with_cas(key) || fail("missing document #{key}")
+    String.new(bytes).should eq(inserted)
+    replaced = race_writes { |value| pool.replace(key, "new-#{value}", cas) }
+    String.new(kv.get(key)).should eq("new-#{replaced}")
+  end
+
+  it "returns the current CAS when fetching and refreshing expiry" do
+    key = "couchbase:cas:touch:#{Time.utc.to_unix_ms}"
+    keys << key
+    cas = kv.set(key, "initial", expiry: 60_u32)
+    kv.get_with_cas(key).should eq({"initial".to_slice, cas})
+    bytes, refreshed = pool.get_with_cas(key, expiry: 120_u32) || fail("missing document #{key}")
+    bytes.should eq("initial".to_slice)
+    kv.replace(key, "updated", refreshed, expiry: 120_u32).should be_true
+    String.new(kv.get(key)).should eq("updated")
   end
 
   it "increments and decrements counters" do
